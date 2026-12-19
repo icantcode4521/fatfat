@@ -1,6 +1,6 @@
 """Build Metricool createScheduledPost jobs for the daily 24 videos on every non-Fat-Fuel feed.
 Usage: python3 make_jobs.py YYYYMMDD today|hourly HH:MM outprefix   (today: spread video v at start+25*v min; hourly: video v at hour v)
-Feeds are offset in minutes so a post is always going out somewhere. Fat Fuel (8986219) is blocked."""
+Feeds are offset about 6.67 minutes (60 divided by 9 feeds) so a post is always going out somewhere. Fat Fuel (8986219) is blocked."""
 import sys, json, datetime as dt
 FAT_FUEL = "8986219"
 FEEDS = [("8071801","youtube"),("8071801","tiktok"),("8071801","instagram"),("8897943","youtube"),("8897943","tiktok"),
@@ -12,7 +12,7 @@ def main(date, mode, start, prefix):
     jobs = []
     for v, x in enumerate(meta):
         if mode == "today": base = day + dt.timedelta(hours=h, minutes=m + 25*v); step = 2.5
-        else: base = day + dt.timedelta(hours=v); step = 6.0
+        else: base = day + dt.timedelta(hours=v); step = 60/9
         hook = x["hook"].title().replace("?", "") ; kw = x["type"].replace("_", " ")+" puzzle"
         for j, (blog, net) in enumerate(FEEDS):
             assert blog != FAT_FUEL
