@@ -87,7 +87,7 @@ def draw(f,centers,c,sp,u):
             cc=max(2,round(cyc*2/3)) if odd else cyc
             y=cy+cs*0.30-cs*0.60*abs(math.sin(math.pi*(cc*u+p[0])))
             fl(f,cx-cs*0.3,cy+cs*0.38,cx+cs*0.3,cy+cs*0.38,GR,2); fc(f,cx,y,cs*0.1,INKB)
-def answer(sp,c): return "ABCDEFGH"[sp['odd']%c['cols']]+str(sp['odd']//c['cols']+1)
+def answer(sp,c): return "ABCDEFGHI"[sp['odd']%c['cols']]+str(sp['odd']//c['cols']+1)
 def render(c):
     out=f"t1218_{c['n']:02d}_{c['name']}"
     out='/home/claude/fatfat/puzzles/new/'+out
