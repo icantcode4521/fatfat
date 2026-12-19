@@ -34,28 +34,74 @@ def build(c):
     for k in range(cols): d.text((X0+k*(cs+g)+cs//2,Y0-38),"ABCDEFGHI"[k],font=font(38),fill=INK,anchor='mm')
     d.text((W//2,1780),c.get('bottom','Comment its letter + number'),font=font(62),fill=GR,anchor='mm')
     return np.array(img)[:,:,::-1].copy(),centers
-def pad(L,SR=32000,seed=0):
-    """Soft emotional synth pad: slow minor chord, detuned voices, gentle swell, light vibrato."""
+def pad_bed(L,SR=32000,seed=0):
+    """Seamless-loop warm buzzy saw synth. Every oscillator completes whole cycles in L, modulation and envelopes are periodic
+    and the filter is run on tiled audio, so the end joins the start with no click. Progression (B minor):
+    Bm9 -> Gmaj9 -> Em9 -> F#7b9 (tension: A#->B, E->D, G->F#) -> back to Bm9 on the restart = resolution."""
+    from scipy.signal import butter, lfilter
     r=np.random.RandomState(seed+100); n=int(L*SR); t=np.arange(n)/SR
-    roots=[220.0,196.0,174.61,246.94]  # A, G, F, B-ish minor-key roots
-    root=roots[seed%len(roots)]
-    ivs=[1,1.2,1.5,1.8877,2.0]  # root, minor 3rd, 5th, minor 7th, octave
-    y=np.zeros(n)
-    for j,iv in enumerate(ivs):
-        for dt in (-0.004,0.0,0.004):
-            f=root*iv*(1+dt); vib=1+0.0025*np.sin(2*np.pi*(4.8+0.3*j)*t+r.rand()*6)
-            ph=2*np.pi*np.cumsum(f*vib)/SR
-            y+=(np.sin(ph)+0.35*np.sin(2*ph)+0.12*np.sin(3*ph))*(0.55 if j<3 else 0.3)
-    k=int(SR*0.004); lp=np.cumsum(y); y=(lp[k:]-lp[:-k])/k; y=np.pad(y,(0,k))  # soften highs
-    y*= (0.6+0.4*np.sin(2*np.pi*t/(L*0.9)-1.2))  # slow swell
-    env=np.minimum(1,t/1.0)*np.minimum(1,(L-t)/0.6); y*=env
-    return y/np.max(np.abs(y))*0.22
+    def q(f): return max(1,round(f*L))/L                       # whole cycles per loop
+    N=lambda m:440.0*2**((m-69)/12)
+    P=[(47,[62,66,69,73]),   # Bm9
+       (43,[62,66,69,74]),   # Gmaj9
+       (40,[62,67,71,74]),   # Em9
+       (42,[58,61,64,67])]   # F#7b9 -> resolves to Bm9
+    vib=0.0035*np.sin(2*np.pi*3*t/L+r.rand()*6)               # periodic phase wobble (3 cycles per loop)
+    def saw(f,dts=(-0.012,0.0,0.012),H=18):
+        y=np.zeros(n)
+        for dt in dts:
+            ff=q(f*(1+dt)); ph0=r.rand()*6.28
+            for h in range(1,H+1):
+                if ff*h>SR*0.42: break
+                y+=np.sin(h*(2*np.pi*ff*t+ph0+vib*6))/h
+        return y
+    seg=L/len(P); x=np.zeros(n)
+    for ci,(bn,up) in enumerate(P):
+        s0=ci*seg; tc=(t-s0)%L
+        env=np.minimum(1,tc/0.12)*np.clip((seg+0.7-tc)/0.7,0,1)
+        x+=env*(saw(N(bn),(0.0,0.006),H=14)*1.0+np.sin(2*np.pi*q(N(bn-12))*t)*0.9)
+        for m in up: x+=env*saw(N(m))*0.45
+    T=np.tile(x,3); sw=0.5+0.5*np.sin(2*np.pi*np.tile(t,3)/L-1.0)
+    bd,ad=butter(2,450/(SR/2)); bb,ab=butter(2,1700/(SR/2))
+    yy=(1-sw)*lfilter(bd,ad,T)+sw*lfilter(bb,ab,T)
+    y=yy[n:2*n]; y=np.tanh(1.6*y/np.max(np.abs(y)))
+    return y/np.max(np.abs(y))*0.17
+PATS=[[0,None,2,2,None,1,None,3,3,None,2,None,1,1,None,0,None,2,3,None],
+      [0,0,None,2,None,3,None,2,1,None,1,None,3,2,None,0,None,1,None,None],
+      [3,None,2,None,0,0,None,1,None,2,2,None,3,None,1,None,0,2,None,None]]
+def arp(L,SR=32000,seed=0):
+    """Sad house-style plucked arpeggio on 16th notes (120 bpm). Each note is cut off by the next one (or by a short gate) like a
+    monophonic synth, with a dotted-eighth echo. Loop-safe: ends in a rest and the delay is circular."""
+    from scipy.signal import butter, lfilter
+    n=int(L*SR); step=0.125; r=np.random.RandomState(seed+7)
+    N=lambda m:440.0*2**((m-69)/12)
+    P=[[62,66,69,73],[62,66,69,74],[62,67,71,74],[58,61,64,67]]   # same chords as the bed
+    pat=PATS[seed%3]; y=np.zeros(n); per=len(pat)               # 20 steps per chord = 2.5 s
+    ons=[]
+    for ci,ch in enumerate(P):
+        for k,ix in enumerate(pat):
+            if ix is not None: ons.append((ci*per+k, N(ch[ix]+12)))
+    for j,(st,f) in enumerate(ons):
+        i0=int(st*step*SR); nxt=ons[j+1][0] if j+1<len(ons) else 10**9
+        dur=min((nxt-st)*step, 0.115)                              # cut by next note or short gate
+        m=int(dur*SR); tt=np.arange(m)/SR
+        env=np.exp(-tt*11)*np.minimum(1,tt/0.003)*np.minimum(1,(dur-tt)/0.006)
+        cut=1+3*np.exp(-tt*14)
+        v=sum(np.sin(h*2*np.pi*f*(1+d)*tt)/h for d in (-0.006,0.006) for h in range(1,7) if f*h<SR*0.4)
+        v=np.tanh(1.5*v)*env
+        y[i0:i0+m]+=v[:max(0,min(m,n-i0))] if i0+m>n else v
+    T=np.tile(y,3); d=int(0.375*SR); out=T.copy()
+    for rep,g in ((1,0.42),(2,0.18)): out[rep*d:]+=g*T[:-rep*d]
+    b,a=butter(2,3200/(SR/2)); out=lfilter(b,a,out)[n:2*n]
+    return out/np.max(np.abs(out))*0.15
+def pad(L,SR=32000,seed=0):
+    return pad_bed(L,SR,seed)+arp(L,SR,seed)
 def ticks(L,out,SR=32000,seed=0):
     tr=np.zeros(int(L*SR)); t=np.arange(int(0.05*SR))/SR
     r=np.random.RandomState(seed)
     for k in range(int(L*2)):
         f=1650 if k%2==0 else 1250
-        s=(0.5*np.sin(2*np.pi*f*t)+0.25*np.sin(2*np.pi*f*2.3*t))*np.exp(-t*110)*(0.55 if k%2==0 else 0.45)
+        s=(0.5*np.sin(2*np.pi*f*t)+0.25*np.sin(2*np.pi*f*2.3*t))*np.exp(-t*110)*(0.34 if k%2==0 else 0.27)
         s=s+0.05*r.randn(len(t))*np.exp(-t*300)
         i=int((k*0.5+0.02)*SR)
         if i+len(s)<=len(tr): tr[i:i+len(s)]+=s
@@ -71,7 +117,7 @@ def render_one(c):
         f=bg.copy(); b.draw(f,centers,c,sp,k/N); pr.stdin.write(f.tobytes())
     pr.stdin.close(); assert pr.wait()==0
     ticks(c['L'],out+'_t.wav',seed=c.get('seed',1)); L=c['L']
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',out+'_v.mp4','-i',out+'_t.wav','-filter_complex',f"[1:a]aformat=sample_rates=44100:channel_layouts=mono,afade=t=in:d=0.01,afade=t=out:st={L-0.05}:d=0.05,volume=0.9,alimiter=limit=0.95[a]",'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','128k','-t',str(L),'-movflags','+faststart',out+'.mp4'],check=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',out+'_v.mp4','-i',out+'_t.wav','-filter_complex',f"[1:a]aformat=sample_rates=44100:channel_layouts=mono,volume=0.9,alimiter=limit=0.95[a]",'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','128k','-t',str(L),'-movflags','+faststart',out+'.mp4'],check=True)
     for s in ('_v.mp4','_t.wav'): os.remove(out+s)
     open(out+'.answer.txt','w').write(ans); return ans
 if __name__=='__main__':
