@@ -13,7 +13,7 @@ Owner rules. Later rules override earlier ones. Last updated 2026-12-19 (superse
 ## The one template (every video, every account)
 Reference style: cream background, bold black two-line title, dark-green pill "FOLLOW FOR A NEW PUZZLE EVERY DAY", black icons, green "Comment its letter + number".
 - Grid 9 columns (A-I) by 9 rows (1-9). Exactly 10 seconds, 1080x1920. A perfect loop.
-- Audio: quiet clock ticks (every 0.5 s) plus a warm, buzzy detuned-saw synth, bass-led, with a sad house-style 16th-note cut-off arpeggio (120 bpm) and dotted-eighth echo. Progression in B minor: Bm9, Gmaj9, Em9, F#7b9, which resolves to Bm9 when the video restarts. Everything is periodic so the loop has no click. Code: `tools/make_ref_style.py` (`pad`, `arp`, `ticks`).
+- Audio: quiet clock ticks (every 0.5 s) plus a warm, buzzy detuned-saw synth, bass-led,; NO arpeggio, no repeating 8th/16th/32nd-note patterns (owner, 2026-12-19): only the sustained chord progression. Progression in B minor: Bm9, Gmaj9, Em9, F#7b9, which resolves to Bm9 when the video restarts. Everything is periodic so the loop has no click. Code: `tools/make_ref_style.py` (`pad`, `arp`, `ticks`).
 - Never vary colours, fonts or layout. Only the puzzle type and the hook wording change.
 
 ## Volume and schedule

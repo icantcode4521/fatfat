@@ -95,7 +95,7 @@ def arp(L,SR=32000,seed=0):
     b,a=butter(2,3200/(SR/2)); out=lfilter(b,a,out)[n:2*n]
     return out/np.max(np.abs(out))*0.15
 def pad(L,SR=32000,seed=0):
-    return pad_bed(L,SR,seed)+arp(L,SR,seed)
+    return pad_bed(L,SR,seed)   # progression only, no arpeggio (owner, 2026-12-19)
 def ticks(L,out,SR=32000,seed=0):
     tr=np.zeros(int(L*SR)); t=np.arange(int(0.05*SR))/SR
     r=np.random.RandomState(seed)
