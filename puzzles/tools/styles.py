@@ -259,3 +259,44 @@ def render_xmas(num,out,seed,L=8.0):
         return f
     encode(out,L,frame,bbox=(60,200,1020,1620),seed=seed); c,rr=cells[odd]; return 'ABCDEF'[c]+str(rr+1)
 STYLES.append(('xmas',render_xmas)); HOOK['xmas']='Merry Christmas puzzle'
+
+# ---------- more ideas (from owner's 2026-12-20 recording): teal orbits + spot the cheater ----------
+def _labels(img,x0,y0,px,py,cols,rows,col=(150,160,175)):
+    d=ImageDraw.Draw(img)
+    for c in range(cols): d.text((x0+c*px,y0-52),chr(65+c),font=pf(22),fill=col,anchor='mm')
+    for r in range(rows): d.text((x0-62,y0+r*py),str(r+1),font=pf(22),fill=col,anchor='mm')
+def render_orbit2(num,out,seed,L=8.0):
+    r=random.Random(seed); cols=rows=10; px=py=84; x0=540-4.5*px; y0=520
+    img=gradient((16,64,72),(10,34,46)); txt(img,(540,230),'ONE ORBIT MOVES IN REVERSE',pf(44),(250,250,252)); txt(img,(540,300),'ONLY 1% CAN SPOT IT IN 30 SECONDS!',pf(26),(90,235,175))
+    _labels(img,x0,y0,px,py,cols,rows); txt(img,(540,1480),'COMMENT THE COORDINATE',pf(24,'Medium'),(150,165,180))
+    bg=cv2.cvtColor(np.array(img),cv2.COLOR_RGB2BGR)
+    cells=[(c,rr) for c in range(cols) for rr in range(rows)]; odd=r.randrange(len(cells)); pal=[(200,200,60),(70,220,230),(230,170,170),(240,240,240),(60,200,120)]
+    ph={cl:r.uniform(0,2*math.pi) for cl in cells}; rc={cl:r.choice(pal) for cl in cells}
+    for cl in cells:
+        cx,cy=x0+cl[0]*px,y0+cl[1]*py; cv2.circle(bg,P(cx,cy),30*16,rc[cl],3,cv2.LINE_AA,4); cv2.circle(bg,P(cx,cy),3*16,rc[cl],-1,cv2.LINE_AA,4)
+    def frame(u,k):
+        f=bg.copy()
+        for i,cl in enumerate(cells):
+            a=ph[cl]+(-1 if i==odd else 1)*2*math.pi*2*u; cx,cy=x0+cl[0]*px,y0+cl[1]*py
+            cv2.circle(f,P(cx+30*math.cos(a),cy+30*math.sin(a)),7*16,(255,255,255),-1,cv2.LINE_AA,4)
+        return f
+    encode(out,L,frame,bbox=(100,190,980,1500),seed=seed); c,rr=cells[odd]; return chr(65+c)+str(rr+1)
+def render_cheater(num,out,seed,L=8.0):
+    r=random.Random(seed); cols,rows=8,10; px,py=105,100; x0=540-3.5*px; y0=520
+    img=gradient((30,12,46),(10,12,34)); txt(img,(540,230),'SPOT THE CHEATER',pf(50),(250,250,252)); txt(img,(540,300),'1 PERSON NEVER DROPS TO THE FLOOR',pf(24),(205,205,225))
+    _labels(img,x0,y0,px,py,cols,rows); txt(img,(540,1620),'COMMENT THE COORDINATE',pf(24,'Medium'),(150,150,175))
+    bg=cv2.cvtColor(np.array(img),cv2.COLOR_RGB2BGR)
+    cells=[(c,rr) for c in range(cols) for rr in range(rows)]; odd=r.randrange(len(cells))
+    ph={cl:r.uniform(0,2*math.pi) for cl in cells}; pal=[(255,120,200),(120,230,255),(255,220,90),(180,120,255),(120,255,160),(255,150,90)]; col={cl:bgr(r.choice(pal)) for cl in cells}
+    def frame(u,k):
+        f=bg.copy()
+        for i,cl in enumerate(cells):
+            cx,cy=x0+cl[0]*px,y0+cl[1]*py+14
+            h=34 if i==odd else 6+28*(0.5+0.5*math.cos(2*math.pi*2*u+ph[cl]))
+            feet=(cx-36,cy); hands=(cx+30,cy); sh=(cx+24,cy-h); hip=(cx-6,cy-h*0.55)
+            for a,b in ((feet,hip),(hip,sh),(sh,hands)): cv2.line(f,P(*a),P(*b),col[cl],4,cv2.LINE_AA,4)
+            cv2.circle(f,P(sh[0]+9,sh[1]-5),6*16,col[cl],-1,cv2.LINE_AA,4)
+        return f
+    encode(out,L,frame,bbox=(100,190,980,1640),seed=seed); c,rr=cells[odd]; return chr(65+c)+str(rr+1)
+_i=len(STYLES)-1; STYLES.insert(_i,('orbit2',render_orbit2)); STYLES.insert(_i+1,('cheater',render_cheater))
+HOOK['orbit2']='One orbit moves in reverse'; HOOK['cheater']='Spot the cheater'
