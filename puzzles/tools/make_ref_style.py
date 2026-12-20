@@ -169,7 +169,7 @@ def suspense_bed(L,SR=32000,seed=0):
     x=np.zeros(n)
     for k in combo: x+=inst[k]()
     x=np.tanh(1.4*x/np.max(np.abs(x)))
-    return x/np.max(np.abs(x))*0.17
+    return x/np.sqrt((x**2).mean())*0.05          # same loudness for every video
 def pad(L,SR=32000,seed=0):
     return suspense_bed(L,SR,seed)   # eerie multi-instrument bed, no chord progression (owner, 2026-12-20)
 def ticks(L,out,SR=32000,seed=0):
@@ -193,7 +193,7 @@ def render_one(c):
         f=bg.copy(); b.draw(f,centers,c,sp,k/N); pr.stdin.write(f.tobytes())
     pr.stdin.close(); assert pr.wait()==0
     ticks(c['L'],out+'_t.wav',seed=c.get('seed',1)); L=c['L']
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',out+'_v.mp4','-i',out+'_t.wav','-filter_complex',f"[1:a]aformat=sample_rates=44100:channel_layouts=mono,volume=0.3,alimiter=limit=0.95[a]",'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','128k','-t',str(L),'-movflags','+faststart',out+'.mp4'],check=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',out+'_v.mp4','-i',out+'_t.wav','-filter_complex',f"[1:a]aformat=sample_rates=44100:channel_layouts=mono,volume=0.27,alimiter=limit=0.95[a]",'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','128k','-t',str(L),'-movflags','+faststart',out+'.mp4'],check=True)
     for s in ('_v.mp4','_t.wav'): os.remove(out+s)
     open(out+'.answer.txt','w').write(ans); return ans
 if __name__=='__main__':
