@@ -213,3 +213,49 @@ STYLES=[('loop',render_loop),('fan',render_fan),('orbit',render_orbit),('sound',
 HOOK={'loop':'One arrow is spinning the wrong way','fan':'Which fan never stops','orbit':'Find the one going backwards','sound':'Whose bat are you hearing','rainbow':'Find which arrow is rotating clockwise','cups':'Keep your eyes on the gold'}
 if __name__=='__main__':
     name,num,out,seed=sys.argv[1],int(sys.argv[2]),sys.argv[3],int(sys.argv[4]); print(dict(STYLES)[name](num,out,seed))
+
+# ---------- Christmas family (until 25 Dec): ornament / tree / snowflake ----------
+def render_xmas(num,out,seed,L=8.0):
+    kind=['ornament','tree','snow'][num%3]; r=random.Random(seed); cols,rows=6,9
+    T={'ornament':('WHICH ORNAMENT','NEVER SWINGS?'),'tree':('WHICH TREE','NEVER BLINKS?'),'snow':('WHICH SNOWFLAKE','SPINS BACKWARDS?')}[kind]
+    img=gradient((12,48,36),(6,26,20)); d=ImageDraw.Draw(img); rs=random.Random(7)
+    for _ in range(90):
+        x,y=rs.uniform(0,W),rs.uniform(0,H); rr=rs.choice([1.5,2,2.5,3]); d.ellipse((x-rr,y-rr,x+rr,y+rr),fill=(225,238,235))
+    txt(img,(540,255),T[0],pf(86),(250,244,230)); txt(img,(540,350),T[1],pf(86),(238,184,70))
+    px,py=140,116; x0=540-2.5*px; y0=520
+    for c in range(cols): d.text((x0+c*px,y0-62),'ABCDEF'[c],font=pf(26),fill=(235,200,120),anchor='mm')
+    for rr in range(rows): d.text((x0-78,y0+rr*py+(18 if kind=='ornament' else 0)),str(rr+1),font=pf(26),fill=(235,200,120),anchor='mm')
+    txt(img,(540,1590),'Comment its letter + number',pf(44,'Medium'),(250,244,230))
+    bg=cv2.cvtColor(np.array(img),cv2.COLOR_RGB2BGR)
+    cells=[(c,rr) for c in range(cols) for rr in range(rows)]; odd=r.randrange(len(cells))
+    ph={cl:r.uniform(0,2*math.pi) for cl in cells}; colr={cl:r.choice([(40,40,215),(60,170,235),(210,120,40),(60,60,230),(80,200,120)]) for cl in cells}
+    def ornament(f,cx,cy,u,cl,isodd):
+        a=0 if isodd else 0.55*math.sin(2*math.pi*2*u+ph[cl]); hx,hy=cx,cy-44
+        bx,by=hx+math.sin(a)*52,hy+math.cos(a)*52
+        cv2.line(f,P(hx,hy),P(bx,by),(200,215,220),2,cv2.LINE_AA,4)
+        cv2.circle(f,P(bx,by+16),26*16,colr[cl],-1,cv2.LINE_AA,4); cv2.circle(f,P(bx-8,by+8),7*16,(235,240,255),-1,cv2.LINE_AA,4)
+        cv2.rectangle(f,(int(bx-8),int(by-14)),(int(bx+8),int(by-4)),(70,175,225),-1)
+    def tree(f,cx,cy,u,cl,isodd):
+        for i,(w,yy) in enumerate(((22,-6),(30,14),(38,34))):
+            cv2.fillPoly(f,[np.round(np.array([(cx,cy+yy-26),(cx-w,cy+yy+6),(cx+w,cy+yy+6)],np.float32)*16).astype(np.int32)],(40,120+i*15,40),cv2.LINE_AA,4)
+        cv2.rectangle(f,(int(cx-5),int(cy+40)),(int(cx+5),int(cy+52)),(40,70,110),-1)
+        cv2.circle(f,P(cx,cy-34),7*16,(60,200,240),-1,cv2.LINE_AA,4)
+        for j,(dx,dy,c3) in enumerate(((-9,-8,(60,60,235)),(10,6,(60,200,240)),(-18,24,(235,140,60)),(16,30,(100,230,120)),(0,12,(240,240,250)))):
+            on=True if isodd else math.sin(2*math.pi*3*u+ph[cl]+j*1.7)>0
+            cv2.circle(f,P(cx+dx,cy+dy),5*16,c3 if on else (30,60,40),-1,cv2.LINE_AA,4)
+    def snow(f,cx,cy,u,cl,isodd):
+        a=(-1 if isodd else 1)*2*math.pi*u+ph[cl]
+        for k in range(6):
+            b=a+k*math.pi/3; dx,dy=math.cos(b),math.sin(b); e=(cx+dx*34,cy+dy*34)
+            cv2.line(f,P(cx,cy),P(*e),(240,248,252),3,cv2.LINE_AA,4)
+            for s_ in (0.55,0.8):
+                m=(cx+dx*34*s_,cy+dy*34*s_)
+                for sg in (1,-1):
+                    bb=b+sg*0.9; cv2.line(f,P(*m),P(m[0]+math.cos(bb)*11,m[1]+math.sin(bb)*11),(240,248,252),2,cv2.LINE_AA,4)
+    draw={'ornament':ornament,'tree':tree,'snow':snow}[kind]
+    def frame(u,k):
+        f=bg.copy()
+        for i,cl in enumerate(cells): draw(f,x0+cl[0]*px,y0+cl[1]*py,u,cl,i==odd)
+        return f
+    encode(out,L,frame,bbox=(60,200,1020,1620),seed=seed); c,rr=cells[odd]; return 'ABCDEF'[c]+str(rr+1)
+STYLES.append(('xmas',render_xmas)); HOOK['xmas']='Merry Christmas puzzle'
