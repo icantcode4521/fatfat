@@ -12,6 +12,7 @@ Owner rules. Later rules override earlier ones. Last updated 2026-12-20 (grid 6x
 
 ## The one template (every video, every account)
 Exact copy of the reference (inko.xr style, owner 2026-12-20): cream background, bold black two-line title, dark-green pill "Follow for a new puzzle every day" (sentence case), black icons, green "Comment its letter + number" at the bottom.
+- Layout is measured from the owner's reference recording and fixed in `build()` in `tools/make_ref_style.py`: title 100 px two lines, pill 612x65, column letters, rows 128 px apart, columns 112 px apart, grid left of centre, bottom line at y 1566. Do not change it. Only the puzzle type does not matter; the format does.
 - Grid 6 columns (A-F) by 7 rows (1-7). Exactly 10 seconds, 1080x1920. A perfect loop.
 - Audio (owner, 2026-12-20): eerie, suspenseful, NOT chords. `suspense_bed(seed)` in `tools/make_ref_style.py` layers 3 of 6 instruments (low drone, dissonant string cluster, glass bells, gliding whistle, wind, sub rumble) on a dark root; every video of a day differs. Plus quiet clock ticks every 0.5 s. No repeating note patterns, no arpeggio, no voice. Volume is 25% of the old level (mean about -37 dB, no clipping). Everything is periodic so the loop has no click.
 - Never vary colours, fonts or layout. Only the puzzle type and the hook wording change.

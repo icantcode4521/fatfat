@@ -6,33 +6,29 @@ spec=importlib.util.spec_from_file_location('b','/home/claude/fatfat/puzzles/too
 W,H,FPS=b.W,b.H,b.FPS; font=b.font; fit=b.fit
 PAL=dict(bg=(231,222,203),ink=(24,22,20),green=(32,78,64),cream=(244,238,224))
 def build(c):
+    """Layout measured from the owner's reference screen recording (inko.xr style, 2026-12-20), in 1080x1920 coordinates."""
     p=c.get('pal2',PAL); BG=p['bg']; INK=p['ink']; GR=p['green']
-    cols,rows=c['cols'],c['rows']; g=10
-    nl=len(c['h1'].split('\n')); yy0=240+135*(nl-1)+90+(60 if c['h2'] else 0)
-    Y0=yy0+75+60+110
-    cs=int(min((900-(cols-1)*g)/cols,(1690-Y0-(rows-1)*g)/rows)); c['cs']=cs
-    gw=cols*cs+(cols-1)*g; X0=(W-gw)//2+20
+    cols,rows=c['cols'],c['rows']
+    cs=80; c['cs']=cs                                   # icon size
+    PX,PY=111.8,128.2; CX0,CY0=181,629                   # column / row pitch, centre of A1 (grid sits left of centre)
     img=Image.new('RGB',(W,H),BG); d=ImageDraw.Draw(img)
     for i,l in enumerate(c['h1'].split('\n')):
-        d.text((W//2,240+i*135),l,font=fit(l,980,128),fill=INK,anchor='mm')
-    y=240+135*(nl-1)+(0 if not c['h2'] else 0)
-    if c['h2']: d.text((W//2,y+105),c['h2'],font=fit(c['h2'],980,62),fill=INK,anchor='mm')
-    py=y+90+(60 if c['h2'] else 0)
-    d.rounded_rectangle((120,py,960,py+70),radius=35,fill=GR)
-    d.text((W//2,py+35),c.get('pill','Follow for a new puzzle every day'),font=fit(c.get('pill','Follow for a new puzzle every day'),780,38),fill=p['cream'],anchor='mm')
-    Y0=py+70+110
+        d.text((W//2,264+i*111),l,font=fit(l,980,100),fill=INK,anchor='mm')
+    d.rounded_rectangle((234,442,846,507),radius=33,fill=GR)
+    pill=c.get('pill','Follow for a new puzzle every day')
+    d.text((W//2,475),pill,font=fit(pill,560,32),fill=p['cream'],anchor='mm')
     clock=c['type'].startswith('clock'); centers=[]
     for r in range(rows):
-        d.text((X0-34,Y0+r*(cs+g)+cs//2),str(r+1),font=font(36),fill=INK,anchor='mm')
+        d.text((73,CY0+r*PY),str(r+1),font=font(40),fill=INK,anchor='mm')
         for k in range(cols):
-            x=X0+k*(cs+g); yy=Y0+r*(cs+g); cx,cy=x+cs//2,yy+cs//2; centers.append((cx,cy))
+            cx,cy=CX0+k*PX,CY0+r*PY; centers.append((cx,cy))
             if clock:
                 R=cs*0.44; d.ellipse((cx-R,cy-R,cx+R,cy+R),outline=INK,width=max(3,cs//28))
                 for q in range(12):
                     a=q*math.pi/6; l=cs*(0.085 if q%3==0 else 0.045)
                     d.line((cx+math.sin(a)*(R-l-3),cy-math.cos(a)*(R-l-3),cx+math.sin(a)*(R-3),cy-math.cos(a)*(R-3)),fill=INK,width=3 if q%3==0 else 2)
-    for k in range(cols): d.text((X0+k*(cs+g)+cs//2,Y0-38),"ABCDEFGHI"[k],font=font(38),fill=INK,anchor='mm')
-    d.text((W//2,1780),c.get('bottom','Comment its letter + number'),font=font(62),fill=GR,anchor='mm')
+    for k in range(cols): d.text((CX0+k*PX,549),"ABCDEFGHI"[k],font=font(33),fill=INK,anchor='mm')
+    d.text((W//2,1566),c.get('bottom','Comment its letter + number'),font=font(46),fill=GR,anchor='mm')
     return np.array(img)[:,:,::-1].copy(),centers
 QUAL={'m9':[3,7,10,14],'m7':[3,7,10,12],'maj9':[4,7,11,14],'dom9':[4,7,10,14],'b9':[4,7,10,13]}
 SHAPES=[[(0,'m9'),(8,'maj9'),(5,'m9'),(7,'b9')],          # i VI iv V (the original Bm9 Gmaj9 Em9 F#7b9)
