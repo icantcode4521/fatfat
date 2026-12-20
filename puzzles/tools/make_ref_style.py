@@ -34,6 +34,25 @@ def build(c):
     for k in range(cols): d.text((X0+k*(cs+g)+cs//2,Y0-38),"ABCDEFGHI"[k],font=font(38),fill=INK,anchor='mm')
     d.text((W//2,1780),c.get('bottom','Comment its letter + number'),font=font(62),fill=GR,anchor='mm')
     return np.array(img)[:,:,::-1].copy(),centers
+QUAL={'m9':[3,7,10,14],'m7':[3,7,10,12],'maj9':[4,7,11,14],'dom9':[4,7,10,14],'b9':[4,7,10,13]}
+SHAPES=[[(0,'m9'),(8,'maj9'),(5,'m9'),(7,'b9')],          # i VI iv V (the original Bm9 Gmaj9 Em9 F#7b9)
+        [(0,'m9'),(5,'m9'),(10,'dom9'),(3,'maj9')],       # i iv VII III
+        [(0,'m7'),(8,'maj9'),(3,'maj9'),(10,'dom9')],     # i VI III VII
+        [(9,'m9'),(5,'maj9'),(0,'maj9'),(7,'dom9')],      # vi IV I V
+        [(0,'maj9'),(4,'m7'),(5,'maj9'),(7,'dom9')],      # I iii IV V
+        [(2,'m9'),(7,'dom9'),(0,'maj9'),(9,'m7')],        # ii V I vi
+        [(0,'m9'),(10,'maj9'),(8,'maj9'),(7,'b9')],       # i VII VI V (Andalusian)
+        [(0,'maj9'),(9,'m9'),(2,'m9'),(7,'dom9')]]        # I vi ii V
+def progression(seed):
+    """Different chord progression and key for every video. seed%24 is distinct for the 24 videos of a day (seed steps by 7),
+    and (shape, key) = (i%8, 5i%12) is distinct for i in 0..23."""
+    i=seed%24; shape=SHAPES[i%8]; key=(2+5*i)%12      # pitch class of the key root (starts near B/D)
+    P=[]
+    for off,q in shape:
+        pc=(key+off)%12; b=40+(pc-40)%12; ru=b+12
+        if ru+QUAL[q][0]<60: ru+=12
+        P.append((b,[ru+x for x in QUAL[q]]))
+    return P
 def pad_bed(L,SR=32000,seed=0):
     """Seamless-loop warm buzzy saw synth. Every oscillator completes whole cycles in L, modulation and envelopes are periodic
     and the filter is run on tiled audio, so the end joins the start with no click. Progression (B minor):
@@ -42,10 +61,7 @@ def pad_bed(L,SR=32000,seed=0):
     r=np.random.RandomState(seed+100); n=int(L*SR); t=np.arange(n)/SR
     def q(f): return max(1,round(f*L))/L                       # whole cycles per loop
     N=lambda m:440.0*2**((m-69)/12)
-    P=[(47,[62,66,69,73]),   # Bm9
-       (43,[62,66,69,74]),   # Gmaj9
-       (40,[62,67,71,74]),   # Em9
-       (42,[58,61,64,67])]   # F#7b9 -> resolves to Bm9
+    P=progression(seed)
     vib=0.0035*np.sin(2*np.pi*3*t/L+r.rand()*6)               # periodic phase wobble (3 cycles per loop)
     def saw(f,dts=(-0.012,0.0,0.012),H=18):
         y=np.zeros(n)
