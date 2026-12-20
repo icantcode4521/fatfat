@@ -4,7 +4,7 @@ import numpy as np, cv2, math, subprocess, os, random, wave, sys, importlib.util
 from PIL import Image, ImageDraw, ImageFont
 spec=importlib.util.spec_from_file_location('b','/home/claude/fatfat/puzzles/tools/make_shorts_batch_1218.py'); b=importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
 W,H,FPS=b.W,b.H,b.FPS; font=b.font; fit=b.fit
-PAL=dict(bg=(231,222,203),ink=(24,22,20),green=(32,78,64),cream=(244,238,224))
+PAL=dict(bg=(231,222,203),ink=(24,22,20),green=(40,76,70),cream=(244,238,224))
 def build(c):
     """Layout measured from the owner's reference screen recording (inko.xr style, 2026-12-20), in 1080x1920 coordinates."""
     p=c.get('pal2',PAL); BG=p['bg']; INK=p['ink']; GR=p['green']
@@ -12,6 +12,11 @@ def build(c):
     cs=80; c['cs']=cs                                   # icon size
     PX,PY=111.8,128.2; CX0,CY0=181,629                   # column / row pitch, centre of A1 (grid sits left of centre)
     img=Image.new('RGB',(W,H),BG); d=ImageDraw.Draw(img)
+    if c['type'] in REF_TYPES:
+        yy=np.arange(H)/H; k=np.clip(1-np.abs(yy-0.46)/0.62,0,1)**0.7
+        top=np.array((219,208,195)); mid=np.array((234,223,210))
+        arr=(top[None,:]+(mid-top)[None,:]*k[:,None]).astype(np.uint8)
+        img=Image.fromarray(np.repeat(arr[:,None,:],W,1)); d=ImageDraw.Draw(img)
     for i,l in enumerate(c['h1'].split('\n')):
         d.text((W//2,264+i*111),l,font=fit(l,980,100),fill=INK,anchor='mm')
     d.rounded_rectangle((234,442,846,507),radius=33,fill=GR)
@@ -28,7 +33,7 @@ def build(c):
                     a=q*math.pi/6; l=cs*(0.085 if q%3==0 else 0.045)
                     d.line((cx+math.sin(a)*(R-l-3),cy-math.cos(a)*(R-l-3),cx+math.sin(a)*(R-3),cy-math.cos(a)*(R-3)),fill=INK,width=3 if q%3==0 else 2)
     for k in range(cols): d.text((CX0+k*PX,549),"ABCDEFGHI"[k],font=font(33),fill=INK,anchor='mm')
-    d.text((W//2,1566),c.get('bottom','Comment its letter + number'),font=font(46),fill=GR,anchor='mm')
+    d.text((W//2,1566),c.get('bottom','Comment its letter + number'),font=font(46),fill=(29,76,62),anchor='mm')
     return np.array(img)[:,:,::-1].copy(),centers
 QUAL={'m9':[3,7,10,14],'m7':[3,7,10,12],'maj9':[4,7,11,14],'dom9':[4,7,10,14],'b9':[4,7,10,13]}
 SHAPES=[[(0,'m9'),(8,'maj9'),(5,'m9'),(7,'b9')],          # i VI iv V (the original Bm9 Gmaj9 Em9 F#7b9)
@@ -179,6 +184,82 @@ def ticks(L,out,SR=32000,seed=0):
         if i+len(s)<=len(tr): tr[i:i+len(s)]+=s
     tr=tr+pad(L,SR,seed)[:len(tr)]
     w=wave.open(out,'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(tr,-1,1)*32000).astype(np.int16).tobytes()); w.close()
+
+REF_TYPES=('cloud','umbrella','hand')
+def _blend(f,spr,cx,cy):
+    """alpha-blend a BGRA sprite centred at cx,cy onto frame f"""
+    h,w=spr.shape[:2]; x0=int(round(cx-w/2)); y0=int(round(cy-h/2))
+    xa,ya=max(0,x0),max(0,y0); xb,yb=min(W,x0+w),min(H,y0+h)
+    if xa>=xb or ya>=yb: return
+    s=spr[ya-y0:yb-y0,xa-x0:xb-x0]; a=s[...,3:4].astype(np.float32)/255
+    f[ya:yb,xa:xb]=(f[ya:yb,xa:xb]*(1-a)+s[...,:3]*a).astype(np.uint8)
+_SPR={}
+def _sprite(kind):
+    """solid black sprites drawn at 4x and shrunk, like the reference icons"""
+    if kind in _SPR: return _SPR[kind]
+    S=4
+    if kind=='cloud':
+        w,h=74,50; im=Image.new('L',(w*S,h*S),0); d=ImageDraw.Draw(im)
+        d.rounded_rectangle((0,h*S*0.46,w*S-1,h*S-1),radius=h*S*0.27,fill=255)
+        d.ellipse((w*S*0.10,h*S*0.30,w*S*0.46,h*S*0.92),fill=255)
+        d.ellipse((w*S*0.30,h*S*0.0,w*S*0.74,h*S*0.78),fill=255)
+        d.ellipse((w*S*0.56,h*S*0.24,w*S*0.92,h*S*0.90),fill=255)
+    else:   # hand, fingers up, thumb on the left
+        w,h=66,96; im=Image.new('L',(w*S,h*S),0); d=ImageDraw.Draw(im)
+        px=lambda v:v*S
+        d.rounded_rectangle((px(14),px(44),px(54),px(94)),radius=px(14),fill=255)                       # palm
+        for x0,top in ((15,18),(27,6),(38,8),(49,22)):                                                    # four fingers
+            d.rounded_rectangle((px(x0-2),px(top),px(x0+9),px(60)),radius=px(5.5),fill=255)
+        d.polygon([(px(14),px(60)),(px(1),px(46)),(px(7),px(40)),(px(22),px(54))],fill=255)               # thumb
+        d.rounded_rectangle((px(2),px(38),px(10),px(54)),radius=px(4),fill=255)
+        for x in (24.5,36,47):                                                                           # finger gaps
+            d.line((px(x),px(26),px(x),px(52)),fill=0,width=int(S*1.2))
+    im=im.resize((im.width//S,im.height//S),Image.LANCZOS); a=np.array(im)
+    spr=np.zeros(a.shape+(4,),np.uint8); spr[...,:3]=(20,17,16); spr[...,3]=a; _SPR[kind]=spr; return spr
+def _rot(spr,ang,piv):
+    h,w=spr.shape[:2]; M=cv2.getRotationMatrix2D(piv,ang,1.0)
+    pad=np.zeros((h,w,4),np.uint8); out=cv2.warpAffine(spr,M,(w,h),flags=cv2.INTER_LINEAR,borderValue=(0,0,0,0)); return out
+def _umbrella(f,cx,cy,openn,col=(20,17,16)):
+    """open <-> closed umbrella, solid black, ribs cut in the background colour"""
+    top=cy-52; hw=max(3.5,48*openn); dome_h=46*(0.35+0.65*openn); bot=top+dome_h
+    pts=[(cx,top)]
+    for k in range(0,13):
+        a=math.pi*k/12; pts.append((cx-hw*math.cos(math.pi-a)*-1 if False else cx+hw*math.cos(a+math.pi),top+dome_h*(1-math.cos(0))*0+ (bot-top)*math.sin(a)*0))
+    # dome: half ellipse above the bottom edge
+    poly=[(cx+hw*math.cos(math.pi-t),bot-dome_h*math.sin(math.pi-t)) for t in np.linspace(0,math.pi,24)]
+    sc=[(cx-hw+2*hw*i/4,bot) for i in range(5)]
+    edge=[]
+    for i in range(4):
+        x0=cx-hw+2*hw*i/4; x1=cx-hw+2*hw*(i+1)/4
+        for t in np.linspace(0,math.pi,6): edge.append(((x0+x1)/2-(x1-x0)/2*math.cos(t),bot+3.5*openn*math.sin(t)))
+    polygon=np.array(poly+edge[::-1][:0]+edge[::-1],np.float32)
+    cv2.fillPoly(f,[np.round(polygon*16).astype(np.int32)],col,cv2.LINE_AA,4)
+    cv2.line(f,(int(cx*16),int((top-9)*16)),(int(cx*16),int(top*16)),col,3,cv2.LINE_AA,4)
+    if openn>0.45:
+        for fr in (-0.55,-0.18,0.18,0.55):
+            ex=cx+hw*fr*1.0; cv2.line(f,(int(cx*16),int((top+3)*16)),(int(ex*16),int((bot+1)*16)),(214,224,235),2,cv2.LINE_AA,4)
+    ph=cy+46; cv2.line(f,(int(cx*16),int(bot*16)),(int(cx*16),int(ph*16)),col,3,cv2.LINE_AA,4)
+    cv2.ellipse(f,(int((cx-8)*16),int(ph*16)),(int(8*16),int(8*16)),0,0,180,col,3,cv2.LINE_AA,4)
+def draw_ref(f,centers,c,sp,u):
+    t=c['type']; L=c['L']; cyc=max(2,round(L/1.5))
+    for i,(cx,cy) in enumerate(centers):
+        odd=(i==sp['odd']); p=sp['ph'][i][0]; q=sp['ph'][i][1]
+        if t=='cloud':
+            _blend(f,_sprite('cloud'),cx,cy-8)
+            if not odd:
+                ph=(u*cyc+p)%1.0
+                if ph<0.62:
+                    fade=min(1,(0.62-ph)/0.15)
+                    for dx,off in ((-0.2,0.0),(0.0,0.33),(0.2,0.66)):
+                        yy=cy+20+(((ph*1.6)+off)%1.0)*24; x=cx+dx*74
+                        v=int(20+(1-fade)*170); cv2.line(f,(int(x*16),int(yy*16)),(int(x*16),int((yy+11)*16)),(v,v,v),4,cv2.LINE_AA,4)
+        elif t=='umbrella':
+            op=1.0 if odd else 0.5+0.5*math.cos(2*math.pi*(u*cyc*0.5+p))
+            op=0.08+0.92*max(0,min(1,(op-0.1)/0.8)) if not odd else 1.0
+            _umbrella(f,cx,cy,op)
+        elif t=='hand':
+            ang=0 if odd else 24*math.sin(2*math.pi*(u*cyc*0.75+p))
+            spr=_sprite('hand'); _blend(f,_rot(spr,ang,(spr.shape[1]/2,spr.shape[0]-4)),cx,cy)
 def render_one(c):
     out=os.path.join(c['outdir'],c['name']); os.makedirs(c['outdir'],exist_ok=True)
     p=c.get('pal2',PAL); c['pal']=(p['bg'],p['bg'],p['ink'],p['green'])
@@ -186,7 +267,7 @@ def render_one(c):
     sp=dict(odd=r.randrange(n),ph=[(r.random(),r.random()) for _ in range(n)]); ans=b.answer(sp,c)
     pr=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','20','-preset','veryfast','-pix_fmt','yuv420p',out+'_v.mp4'],stdin=subprocess.PIPE)
     for k in range(N):
-        f=bg.copy(); b.draw(f,centers,c,sp,k/N); pr.stdin.write(f.tobytes())
+        f=bg.copy(); (draw_ref if c['type'] in REF_TYPES else b.draw)(f,centers,c,sp,k/N); pr.stdin.write(f.tobytes())
     pr.stdin.close(); assert pr.wait()==0
     ticks(c['L'],out+'_t.wav',seed=c.get('seed',1)); L=c['L']
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',out+'_v.mp4','-i',out+'_t.wav','-filter_complex',f"[1:a]aformat=sample_rates=44100:channel_layouts=mono,volume=0.27,alimiter=limit=0.95[a]",'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','128k','-t',str(L),'-movflags','+faststart',out+'.mp4'],check=True)
