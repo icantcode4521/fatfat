@@ -16,10 +16,10 @@ def bgr(c): return (c[2],c[1],c[0])
 def gradient(top,bot):
     t=np.linspace(0,1,H)[:,None,None]; a=np.array(top,np.float32)[None,None]; b=np.array(bot,np.float32)[None,None]
     return Image.fromarray(np.repeat((a+(b-a)*t).astype(np.uint8),W,1))
-def encode(out,L,frame,wav=None,seed=1,vol=0.27):
+def encode(out,L,frame,wav=None,seed=1,vol=0.27,bbox=(0,0,W,H)):
     N=int(L*FPS)
     pr=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','20','-preset','veryfast','-pix_fmt','yuv420p',out+'_v.mp4'],stdin=subprocess.PIPE)
-    for k in range(N): pr.stdin.write(frame(k/N,k).tobytes())
+    for k in range(N): pr.stdin.write(make_loop.safe_frame(frame(k/N,k),bbox).tobytes())
     pr.stdin.close(); assert pr.wait()==0
     if wav is None: audio.ticks(L,out+'_t.wav',seed=seed)
     else: os.replace(wav,out+'_t.wav')
@@ -64,7 +64,7 @@ def render_fan(num,out,seed,L=10.0):
         for cl in cells:
             c,rr=cl; cx=x0+c*px; cy=y0+rr*py+(56 if c%2 else 0); d.text((cx,cy),lab[cl],font=pf(14),fill=(40,25,10),anchor='mm')
         return cv2.cvtColor(np.array(im),cv2.COLOR_RGB2BGR)
-    encode(out,L,frame,seed=seed); return lab[cells[odd]]
+    encode(out,L,frame,bbox=(80,180,1000,1620),seed=seed); return lab[cells[odd]]
 
 # ---------- 3. orbits ----------
 def render_orbit(num,out,seed,L=8.0):
@@ -84,7 +84,7 @@ def render_orbit(num,out,seed,L=8.0):
             x,y=cx+21*math.cos(a),cy+21*math.sin(a)
             cv2.circle(f,P(x,y),9*16,(120,100,90),-1,cv2.LINE_AA,4); cv2.circle(f,P(x,y),6*16,(255,255,255),-1,cv2.LINE_AA,4)
         return f
-    encode(out,L,frame,seed=seed); c,rr=cells[odd]; return 'ABCDEFGHIJKLMNO'[c]+str(rr+1)
+    encode(out,L,frame,bbox=(50,125,1030,1590),seed=seed); c,rr=cells[odd]; return 'ABCDEFGHIJKLMNO'[c]+str(rr+1)
 
 # ---------- 4. sound hunt ----------
 def render_sound(num,out,seed,L=10.0):
@@ -122,7 +122,7 @@ def render_sound(num,out,seed,L=10.0):
     i=int(hit[odd]*SR); sig[i:i+len(crack)]+=crack[:len(sig)-i]
     sig+=audio.suspense_bed(L,SR,seed)[:len(sig)]*0.15
     w=out+'_s.wav'; wf=wave.open(w,'wb'); wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((np.clip(sig,-1,1)*32000).astype(np.int16).tobytes()); wf.close()
-    encode(out,L,frame,wav=w,vol=0.8); return str(odd+1)
+    encode(out,L,frame,bbox=(100,380,980,1830),wav=w,vol=0.8); return str(odd+1)
 
 # ---------- 5. rainbow arrows (clockwise) ----------
 def render_rainbow(num,out,seed,L=8.0):
@@ -147,7 +147,7 @@ def render_rainbow(num,out,seed,L=8.0):
             for s in (150,-150):
                 b=a+math.radians(s); cv2.line(f,P(*tip),P(tip[0]+math.sin(b)*10,tip[1]-math.cos(b)*10),cc[cl],3,cv2.LINE_AA,4)
         return f
-    encode(out,L,frame,seed=seed); c,rr=cells[odd]; return chr(65+c)+str(rr+1)
+    encode(out,L,frame,bbox=(30,190,1050,1570),seed=seed); c,rr=cells[odd]; return chr(65+c)+str(rr+1)
 
 # ---------- 6. cups ----------
 def render_cups(num,out,seed,L=12.0):
@@ -207,7 +207,7 @@ def render_cups(num,out,seed,L=12.0):
             for cup in range(12): 
                 (x,y),_=cup_xy(cup,t); dd.text((x,y+10),str(slots.index((x,y))+1) if (x,y) in slots else '',font=pf(40),fill=(40,48,60),anchor='mm')
         return cv2.cvtColor(np.array(im),cv2.COLOR_RGB2BGR)
-    encode(out,L,frame,seed=seed); return str(final[ball_cup]+1)
+    encode(out,L,frame,bbox=(100,150,980,1820),seed=seed); return str(final[ball_cup]+1)
 
 STYLES=[('loop',render_loop),('fan',render_fan),('orbit',render_orbit),('sound',render_sound),('rainbow',render_rainbow),('cups',render_cups)]
 HOOK={'loop':'One arrow is spinning the wrong way','fan':'Which fan never stops','orbit':'Find the one going backwards','sound':'Whose bat are you hearing','rainbow':'Find which arrow is rotating clockwise','cups':'Keep your eyes on the gold'}

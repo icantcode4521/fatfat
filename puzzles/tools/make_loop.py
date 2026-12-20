@@ -36,6 +36,14 @@ def arrow(f,cx,cy,ang):
     cv2.line(f,P(*tail),P(*tip),INK[::-1],5,cv2.LINE_AA,4)
     for s in (150,-150):
         b=a+math.radians(s); cv2.line(f,P(*tip),P(tip[0]+math.sin(b)*17,tip[1]-math.cos(b)*17),INK[::-1],5,cv2.LINE_AA,4)
+SAFE=(60,270,920,1430)   # x0,y0,x1,y1 clear of the TikTok/Reels/Shorts UI (top bar, right buttons, bottom caption)
+def safe_frame(f,bbox):
+    """scale+move the content bbox (x0,y0,x1,y1) into the platform-safe box; background edge is replicated"""
+    bx0,by0,bx1,by1=bbox; sx0,sy0,sx1,sy1=SAFE
+    s=min((sx1-sx0)/(bx1-bx0),(sy1-sy0)/(by1-by0))
+    tx=(sx0+sx1)/2-s*(bx0+bx1)/2; ty=(sy0+sy1)/2-s*(by0+by1)/2
+    return cv2.warpAffine(f,np.float32([[s,0,tx],[0,s,ty]]),(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)
+BBOX=(95,225,985,1670)
 def render(num,out,seed=1,L=8.0):
     r=random.Random(seed); odd=(r.randrange(10),r.randrange(10)); off=r.choice([-1,1])*r.uniform(70,110)
     bg=build(num); N=int(L*FPS)
@@ -47,7 +55,7 @@ def render(num,out,seed=1,L=8.0):
                 base=45-20*(rr+c)
                 ang=base+off+360*u if (rr,c)==odd else base-360*u
                 arrow(f,X0+c*PITCH,Y0+rr*PITCH,ang)
-        pr.stdin.write(f.tobytes())
+        pr.stdin.write(safe_frame(f,BBOX).tobytes())
     pr.stdin.close(); assert pr.wait()==0
     m.ticks(L,out+'_t.wav',seed=seed)
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',out+'_v.mp4','-i',out+'_t.wav','-filter_complex',"[1:a]aformat=sample_rates=44100:channel_layouts=mono,volume=0.27,alimiter=limit=0.95[a]",'-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-b:a','128k','-t',str(L),'-movflags','+faststart',out],check=True)
