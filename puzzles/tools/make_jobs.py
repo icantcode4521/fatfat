@@ -9,12 +9,30 @@ TAGS5 = {"orbit2":"#orbit #brainteaser #puzzle #findtheodd #focustest","cheater"
 LEAD = {"1 person never arches all the way up":"Every figure is arching up into the same pose, but one of them never makes it all the way.","1 person never drops to the floor":"Every figure is dropping into a push-up, but one of them never gets down to the floor.","1 person lifts knee low":"Every figure is raising a knee in time, but one of them only lifts it halfway.","orbit2":"A hundred orbits are circling at once, and exactly one of them is going the opposite way.","cheater":"Every stick figure is doing a rep, but one of them never drops to the floor.","Which ornament never swings":"Every ornament on this tree is swaying, except one that hangs perfectly still.","Which tree never blinks":"Every little Christmas tree here is blinking its lights, except one whose lights stay on the whole time.","Which snowflake spins backwards":"A whole field of snowflakes is turning one way, and a single one is turning the other.","loop":"One arrow in this grid is turning the opposite way to all the others.","fan":"Every fan here slows down and stops except one that keeps on spinning.",
  "orbit":"Dozens of little orbits are circling at once, and only one of them moves the other way.","sound":"Twelve batters swing, but only one of them makes the crack you can hear.",
  "rainbow":"Hundreds of colourful arrows are rotating, and only one is turning clockwise.","cups":"Watch the gold ball, watch the cups shuffle, and remember where it ends up."}
+TAGS5.update({"inko":"#brainteaser #puzzle #findtheodd #spotthedifference #focustest",
+ "ref_sound":"#soundpuzzle #brainteaser #puzzle #hearingtest #focustest",
+ "cups_nomercy":"#shellgame #brainteaser #puzzle #followtheball #focustest",
+ "ref_cheater":"#fitness #brainteaser #puzzle #spotthecheater #focustest",
+ "chords":"#satisfying #oddlysatisfying #mathart #physics #focustest",
+ "rings":"#satisfying #oddlysatisfying #physics #slinky #focustest"})
+LEAD.update({"which cloud never rains?":"Every cloud in this grid lets the rain out at some point, except one that stays dry the whole time.",
+ "which umbrella never closes?":"Every umbrella here folds shut and opens again, except one that never closes.",
+ "which hand never waves?":"Every hand in the grid gives a little wave, except one that stays still.",
+ "1 person does half pulls":"Every figure is doing full pull-ups, but one of them only ever goes halfway.",
+ "ref_sound":"Twelve batters swing, but only one of them makes the hit you can hear.",
+ "cups_nomercy":"The gold ball goes under a cup, the cups shuffle, and there is no mercy on the speed.",
+ "chords":"A single ball leaves the top of the ellipse, splits every time it bounces, and every path ends up in the same spot.",
+ "rings":"A stack of rings drops onto the plate, and the third bounce is where it all comes apart."})
+BODY_T = {"ref_sound":"Turn the sound on, listen for the hit and match it to a batter, then comment the batter's number below.",
+ "cups_nomercy":"Count the cups left to right, top to bottom, 1 to 12, and comment the number of the cup with the gold ball.",
+ "chords":"Watch it to the end and see if you can tell where every path is heading before the last one lands.",
+ "rings":"Keep your eyes on the plate and wait for the third bounce before you scroll."}
 BODY = ["Watch the whole loop before you decide, because your first guess is usually wrong. When you think you have it, comment its column letter and row number below.",
  "Take your time and let your eyes settle, since the odd one only shows itself after a few seconds. Drop your answer in the comments as a letter and a number.",
  "Most people need a couple of replays to be sure. Play it again if you have to, then tell us your answer in the comments."]
 def caption(t, v, tagged=True, hook=None):
     leads={k.lower(): v for k, v in LEAD.items()}; hook=(hook or "").lower()
-    return f"{leads[hook if hook in leads else t]} {BODY[v % 3]} New visual puzzle every day, so follow along if you like these." + (f"\n\n{TAGS5[t]}" if tagged else "")
+    return f"{leads[hook if hook in leads else t]} {BODY_T.get(t, BODY[v % 3])} New visual puzzle every day, so follow along if you like these." + (f"\n\n{TAGS5[t]}" if tagged else "")
 FEEDS = [("8071801","youtube"),("8071801","tiktok"),("8071801","instagram"),("8897943","youtube"),("8897943","tiktok"),
          ("8897943","instagram"),("8902979","tiktok"),("8902979","instagram"),("8981408","instagram")]
 RAW = "https://raw.githubusercontent.com/icantcode4521/fatfat/main/puzzles/daily/"
