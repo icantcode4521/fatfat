@@ -75,21 +75,28 @@ def ticks_old(L,out,SR=32000,seed=0):
 
 
 def make(L,out,SR=32000,seed=0):
-    """Clock tick every half second plus a very quiet repeating 3-note figure (n1 n2 n1 n3, one note per beat, 2 s cycle)."""
-    r=np.random.RandomState(seed); n=int(L*SR); tr=np.zeros(n); t=np.arange(int(0.05*SR))/SR
-    for k in range(int(L*2)):
-        f=1650 if k%2==0 else 1250
-        s_=(0.5*np.sin(2*np.pi*f*t)+0.25*np.sin(2*np.pi*f*2.3*t))*np.exp(-t*110)*(0.34 if k%2==0 else 0.27)+0.05*r.randn(len(t))*np.exp(-t*300)
-        i=int((k*0.5+0.02)*SR)
-        if i+len(s_)<=n: tr[i:i+len(s_)]+=s_
-    root=[57,60,62,64,65,67][(seed//7)%6]; f3=[(0,4,7),(0,3,7),(0,5,9),(0,4,9)][(seed//42)%4]   # three notes of a simple chord
-    a,b,c=[440.0*2**((root+d-69)/12) for d in f3]
-    for k in range(int(L*2)):
-        f=(a,b,a,c)[k%4]; d=np.arange(int(0.45*SR))/SR
-        note=(np.sin(2*np.pi*f*d)+0.3*np.sin(2*np.pi*2*f*d))*np.exp(-d*5)*np.minimum(d/0.01,1)*0.07
-        i=int((k*0.5+0.25)*SR)
-        if i+len(note)<=n: tr[i:i+len(note)]+=note
-    tr*=2.2   # keeps the final level near -37 dB (25% of the original)
+    """Pleasant catchy loop modelled on the reference: 120 BPM, 16th-note pulse (8 notes/s), bass-heavy, C minor / Eb major.
+    Progression Cm - Ab - Eb - Bb (one bar = 2 s, 8 s cycle): sub-bass pluck, soft kick on the beats, light hat ticks, 16th-note arp lead."""
+    n=int(L*SR); tr=np.zeros(n); N=lambda m:440.0*2**((m-69)/12); r=np.random.RandomState(seed)
+    bars=[(36,[0,3,7]),(32,[0,4,7]),(39,[0,4,7]),(34,[0,4,7])]       # bass root midi, chord (semitones above chord root, major/minor)
+    chord_root=[48,44,51,46]; chord=[[0,3,7],[0,4,7],[0,4,7],[0,4,7]]
+    arp=[0,1,2,1, 0,1,2,3, 1,2,3,2, 2,1,0,1]                          # catchy 16-step contour over chord tones + octave
+    def tone(m,dur,dec,h=(1,2),a=(1,.25)):
+        d=np.arange(int(dur*SR))/SR; return sum(x*np.sin(2*np.pi*N(m)*k*d) for x,k in zip(a,h))*np.exp(-d*dec)*np.minimum(d/0.004,1)
+    for bar in range(int(np.ceil(L/2))):
+        b=bar%4; t0=bar*2.0; rt=chord_root[b]; ch=chord[b]+[12]
+        for step in range(16):                                         # 16th-note arp lead
+            m=rt+12+ch[arp[step]%4]+ (12 if step in (6,7,14) else 0); at=t0+step*0.125; i0=int(at*SR); s=tone(m,0.24,11,(1,2,3),(1,.3,.1))*0.30
+            if i0<n: j=min(len(s),n-i0); tr[i0:i0+j]+=s[:j]
+        for k,(off,dur) in enumerate(((0,0.45),(0.5,0.22),(0.75,0.22),(1.0,0.45),(1.5,0.22),(1.75,0.22))):  # bass groove
+            i0=int((t0+off)*SR)
+            if i0<n: s=tone(bars[b][0],dur,7,(1,2),(1,.35))*0.9; j=min(len(s),n-i0); tr[i0:i0+j]+=s[:j]
+        for beat in range(4):                                          # soft kick on beats + hat tick on the off-beats
+            i0=int((t0+beat*0.5)*SR); d=np.arange(int(0.18*SR))/SR; kick=np.sin(2*np.pi*(52+70*np.exp(-d*30))*d)*np.exp(-d*16)*0.8
+            if i0<n: j=min(len(kick),n-i0); tr[i0:i0+j]+=kick[:j]
+            i1=int((t0+beat*0.5+0.25)*SR); h=r.randn(int(0.03*SR))*np.exp(-np.arange(int(0.03*SR))/SR*140)*0.22
+            if i1<n: j=min(len(h),n-i1); tr[i1:i1+j]+=h[:j]
+    tr=tr[:n]; tr=tr/(np.sqrt((tr**2).mean())+1e-9)*0.053          # same overall loudness as before (-37 dB after volume 0.27)
     f_=int(0.02*SR); tr[:f_]*=np.linspace(0,1,f_); tr[-f_:]*=np.linspace(1,0,f_)
     w=wave.open(out,'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(tr,-1,1)*32000).astype(np.int16).tobytes()); w.close()
 def ticks(L,out,SR=32000,seed=0): make(L,out,SR,seed)

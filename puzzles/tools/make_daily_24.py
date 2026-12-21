@@ -14,7 +14,7 @@ def main(date,outdir):
         name,fn=('xmas',xmas) if is_x else (base_name,base_fn)
         f=f"d{date}_{n:02d}_{name}.mp4"
         ans=fn(n,os.path.join(outdir,f),int(date)%100000+n*7)
-        hook=['Which ornament never swings','Which tree never blinks','Which snowflake spins backwards'][n%3] if is_x else styles.HOOK[name]
+        hook=['Which ornament never swings','Which tree never blinks','Which snowflake spins backwards'][n%3] if is_x else (styles.CHEATER_HOOKS[n%3].capitalize() if name=='cheater' else styles.HOOK[name])
         meta.append(dict(file=f,type=name,hook=hook,answer=ans))
     json.dump(meta,open(os.path.join(outdir,f"daily_{date}.json"),"w"),indent=1)
 if __name__=="__main__": main(*sys.argv[1:3])

@@ -281,9 +281,10 @@ def render_orbit2(num,out,seed,L=8.0):
             cv2.circle(f,P(cx+30*math.cos(a),cy+30*math.sin(a)),7*16,(255,255,255),-1,cv2.LINE_AA,4)
         return f
     encode(out,L,frame,bbox=(100,190,980,1500),seed=seed); c,rr=cells[odd]; return chr(65+c)+str(rr+1)
+CHEATER_HOOKS=['1 person never arches all the way up','1 person never drops to the floor','1 person lifts knee low']
 def render_cheater(num,out,seed,L=8.0):
-    r=random.Random(seed); cols,rows=8,10; px,py=105,100; x0=540-3.5*px; y0=520
-    img=gradient((30,12,46),(10,12,34)); txt(img,(540,230),'SPOT THE CHEATER',pf(50),(250,250,252)); txt(img,(540,300),'1 PERSON NEVER DROPS TO THE FLOOR',pf(24),(205,205,225))
+    r=random.Random(seed); cols,rows=8,10; px,py=105,100; x0=540-3.5*px; y0=520; kind=num%3; sub=CHEATER_HOOKS[kind].upper()
+    img=gradient((30,12,46),(10,12,34)); txt(img,(540,175),f'DAY {10+num%7}  -  PART {num%5+1} OF 5',pf(20,'Medium'),(150,150,175)); txt(img,(540,230),'SPOT THE CHEATER',pf(50),(250,250,252)); txt(img,(540,300),sub,pf(24),(205,205,225))
     _labels(img,x0,y0,px,py,cols,rows); txt(img,(540,1620),'COMMENT THE COORDINATE',pf(24,'Medium'),(150,150,175))
     bg=cv2.cvtColor(np.array(img),cv2.COLOR_RGB2BGR)
     cells=[(c,rr) for c in range(cols) for rr in range(rows)]; odd=r.randrange(len(cells))
@@ -291,12 +292,18 @@ def render_cheater(num,out,seed,L=8.0):
     def frame(u,k):
         f=bg.copy()
         for i,cl in enumerate(cells):
-            cx,cy=x0+cl[0]*px,y0+cl[1]*py+14
-            h=34 if i==odd else 6+28*(0.5+0.5*math.cos(2*math.pi*2*u+ph[cl]))
-            feet=(cx-36,cy); hands=(cx+30,cy); sh=(cx+24,cy-h); hip=(cx-6,cy-h*0.55)
-            for a,b in ((feet,hip),(hip,sh),(sh,hands)): cv2.line(f,P(*a),P(*b),col[cl],4,cv2.LINE_AA,4)
-            cv2.circle(f,P(sh[0]+9,sh[1]-5),6*16,col[cl],-1,cv2.LINE_AA,4)
+            cx,cy=x0+cl[0]*px,y0+cl[1]*py+16; w=0.5+0.5*math.cos(2*math.pi*2*u+ph[cl]); c=col[cl]; L_=lambda a,b:cv2.line(f,P(*a),P(*b),c,4,cv2.LINE_AA,4)
+            if kind==0:    # arch: feet and hands on the ground, hips rise; odd never reaches the top
+                top=24 if i==odd else 44; h=4+(top-4)*w; feet=(cx-34,cy); hands=(cx+34,cy); hip=(cx,cy-h)
+                L_(feet,hip); L_(hip,hands); cv2.circle(f,P(cx+40,cy-4),6*16,c,-1,cv2.LINE_AA,4)
+            elif kind==1:  # push-up: odd never drops
+                h=34 if i==odd else 6+28*w; feet=(cx-36,cy); hands=(cx+30,cy); sh=(cx+24,cy-h); hip=(cx-6,cy-h*0.55)
+                L_(feet,hip); L_(hip,sh); L_(sh,hands); cv2.circle(f,P(sh[0]+9,sh[1]-5),6*16,c,-1,cv2.LINE_AA,4)
+            else:          # standing knee raise: odd lifts the knee low
+                k_=0.35 if i==odd else 1.0; up=w*k_; hipy=cy-44; hip=(cx,hipy); head=(cx,hipy-38)
+                L_(hip,(cx,hipy-22)); L_((cx,hipy),(cx+2,cy)); knee=(cx+10+22*up,hipy+20-18*up); L_(hip,knee); L_(knee,(cx+10+6*up,knee[1]+22)); L_((cx,hipy-22),(cx-14,hipy-4)); L_((cx,hipy-22),(cx+14,hipy-6))
+                cv2.circle(f,P(*head),6*16,c,-1,cv2.LINE_AA,4)
         return f
-    encode(out,L,frame,bbox=(100,190,980,1640),seed=seed); c,rr=cells[odd]; return chr(65+c)+str(rr+1)
+    encode(out,L,frame,bbox=(100,160,980,1640),seed=seed); c,rr=cells[odd]; return chr(65+c)+str(rr+1)
 _i=len(STYLES)-1; STYLES.insert(_i,('orbit2',render_orbit2)); STYLES.insert(_i+1,('cheater',render_cheater))
 HOOK['orbit2']='One orbit moves in reverse'; HOOK['cheater']='Spot the cheater'
