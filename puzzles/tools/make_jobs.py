@@ -13,8 +13,8 @@ BODY = ["Watch the whole loop before you decide, because your first guess is usu
  "Take your time and let your eyes settle, since the odd one only shows itself after a few seconds. Drop your answer in the comments as a letter and a number.",
  "Most people need a couple of replays to be sure. Play it again if you have to, then tell us your answer in the comments."]
 def caption(t, v, tagged=True, hook=None):
-    hook=(hook or "").lower()
-    return f"{LEAD[hook if hook in LEAD else t]} {BODY[v % 3]} New visual puzzle every day, so follow along if you like these." + (f"\n\n{TAGS5[t]}" if tagged else "")
+    leads={k.lower(): v for k, v in LEAD.items()}; hook=(hook or "").lower()
+    return f"{leads[hook if hook in leads else t]} {BODY[v % 3]} New visual puzzle every day, so follow along if you like these." + (f"\n\n{TAGS5[t]}" if tagged else "")
 FEEDS = [("8071801","youtube"),("8071801","tiktok"),("8071801","instagram"),("8897943","youtube"),("8897943","tiktok"),
          ("8897943","instagram"),("8902979","tiktok"),("8902979","instagram"),("8981408","instagram")]
 RAW = "https://raw.githubusercontent.com/icantcode4521/fatfat/main/puzzles/daily/"
