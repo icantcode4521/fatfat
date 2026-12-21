@@ -73,17 +73,17 @@ def caption(f,text):
         d.text((x,y),w,font=font,fill=(255,255,255),anchor='lm',stroke_width=0 if hl else 6,stroke_fill=(20,20,30)); x+=wl+sp
     return cv2.cvtColor(np.array(im),cv2.COLOR_RGB2BGR)
 THEMES=[dict(wall=(186,200,218),win=(150,205,245),poster=(215,225,235),desk=(150,105,72)),dict(wall=(222,196,170),win=(160,210,240),poster=(235,225,205),desk=(98,70,52)),dict(wall=(120,150,190),win=(120,170,225),poster=(200,215,230),desk=(60,60,80))]
-def render_skit(script,out,seed=1,voice='am_michael'):
+def render_skit(script,out,seed=1,voice='am_michael',speed=1.18,gap=0.18):
     r=random.Random(seed); SR=24000; segs=[]; parts=[]; t=0.0
     for line in script:
         clean=line.replace('*','')
-        a,sr=tts(clean,voice); 
+        a,sr=tts(clean,voice,speed); 
         if sr!=SR: a=np.interp(np.linspace(0,len(a),int(len(a)*SR/sr)),np.arange(len(a)),a)
         ch=chunks(line); n=[len(c.replace('*','')) for c in ch]; dur=len(a)/SR
         st=t; 
         for c,k in zip(ch,n): segs.append((st,st+dur*k/sum(n),c)); st+=dur*k/sum(n)
-        parts.append((t,a)); t+=dur+0.35
-    L=math.ceil(t+0.6); sp=np.zeros(int(L*SR))
+        parts.append((t,a)); t+=dur+gap
+    L=math.ceil(t+0.3); sp=np.zeros(int(L*SR))
     for st,a in parts: sp[int(st*SR):int(st*SR)+len(a)]+=a
     env=np.abs(sp); k=int(SR/FPS); amp=np.array([min(1,env[i*k:(i+1)*k].mean()*9) for i in range(int(L*FPS))])
     theme=THEMES[seed%len(THEMES)]; bg=background(theme)
