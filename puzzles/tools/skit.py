@@ -44,7 +44,7 @@ def face(f,cx,cy,amp,blink,t):
     mh=int(6+amp*26); cv2.ellipse(f,(cx,cy+78),(32,mh),0,0,360,(60,25,25)[::-1],-1,cv2.LINE_AA)
     if mh>14: cv2.ellipse(f,(cx,cy+78-mh+8),(24,6),0,0,360,(245,245,245)[::-1],-1,cv2.LINE_AA)
 def character(f,t,amp,gest):
-    bob=int(8*math.sin(t*4)); cx=540; cy=760+bob
+    bob=int(8*math.sin(t*4)); cx=540+int(26*math.sin(t*1.6)); cy=760+bob   # character sways, camera does not
     poly(f,[(cx-210,1135),(cx-190,990),(cx-100,930),(cx+100,930),(cx+190,990),(cx+210,1135)],(122,170,142)[::-1])     # shirt
     poly(f,[(cx-100,930),(cx-55,985),(cx+55,985),(cx+100,930)],(100,146,120)[::-1])
     poly(f,[(cx-45,880),(cx+45,880),(cx+55,950),(cx-55,950)],(205,150,112)[::-1])   # neck
@@ -93,7 +93,7 @@ def render_skit(script,out,seed=1,voice='am_michael',speed=1.18,gap=0.18):
         character(f,tt,a,gest)
         cap=next((c for s,e,c in segs if s<=tt<e),None)
         if cap: f=caption(f,cap)
-        z=1.0+0.05*((tt%2.2)/2.2); M=np.float32([[z,0,540*(1-z)],[0,z,900*(1-z)]]); return cv2.warpAffine(f,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        return f   # camera is locked: one fixed frame, only the character moves
     mix=sp/(np.abs(sp).max()+1e-9)*0.9; w=out+'_m.wav'; wf=wave.open(w,'wb'); wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((np.clip(mix,-1,1)*32000).astype(np.int16).tobytes()); wf.close()
     styles.encode(out,L,frame,wav=w,bbox=False,vol=1.0); return L
 if __name__=='__main__':
