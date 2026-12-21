@@ -1,146 +1,146 @@
 [
  {
-  "file": "d20261221_01_clock_frozen.mp4",
-  "type": "clock_frozen",
-  "hook": "WHICH CLOCK IS FROZEN?",
-  "answer": "B6"
+  "file": "d20261221_01_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "8"
  },
  {
-  "file": "d20261221_02_spinner.mp4",
-  "type": "spinner",
-  "hook": "WHICH SPINNER TURNS BACKWARDS?",
-  "answer": "C6"
+  "file": "d20261221_02_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "9"
  },
  {
-  "file": "d20261221_03_pulse.mp4",
-  "type": "pulse",
-  "hook": "WHICH CIRCLE NEVER PULSES?",
-  "answer": "D2"
+  "file": "d20261221_03_xmas.mp4",
+  "type": "xmas",
+  "hook": "Which ornament never swings",
+  "answer": "B1"
  },
  {
-  "file": "d20261221_04_arrow.mp4",
-  "type": "arrow",
-  "hook": "WHICH ARROW NEVER AGREES?",
-  "answer": "E6"
+  "file": "d20261221_04_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "9"
  },
  {
-  "file": "d20261221_05_bounce.mp4",
-  "type": "bounce",
-  "hook": "WHICH BALL BREAKS THE RHYTHM?",
-  "answer": "E3"
+  "file": "d20261221_05_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "5"
  },
  {
-  "file": "d20261221_06_pulse.mp4",
-  "type": "pulse",
-  "hook": "WHICH CIRCLE STAYS STILL?",
-  "answer": "D7"
+  "file": "d20261221_06_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "10"
  },
  {
-  "file": "d20261221_07_orbit.mp4",
-  "type": "orbit",
-  "hook": "WHICH DOT BREAKS THE PATTERN?",
-  "answer": "A7"
+  "file": "d20261221_07_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "10"
  },
  {
-  "file": "d20261221_08_orbit.mp4",
-  "type": "orbit",
-  "hook": "WHICH DOT GOES THE OTHER WAY?",
-  "answer": "E1"
- },
- {
-  "file": "d20261221_09_clock_back.mp4",
-  "type": "clock_back",
-  "hook": "WHICH CLOCK TICKS THE WRONG WAY?",
-  "answer": "E6"
- },
- {
-  "file": "d20261221_10_arrow.mp4",
-  "type": "arrow",
-  "hook": "WHICH ARROW TURNS THE WRONG WAY?",
+  "file": "d20261221_08_xmas.mp4",
+  "type": "xmas",
+  "hook": "Which snowflake spins backwards",
   "answer": "A5"
  },
  {
-  "file": "d20261221_11_clock_frozen.mp4",
-  "type": "clock_frozen",
-  "hook": "WHICH CLOCK HAS STOPPED?",
-  "answer": "D2"
+  "file": "d20261221_09_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "9"
  },
  {
-  "file": "d20261221_12_bounce.mp4",
-  "type": "bounce",
-  "hook": "WHICH BALL IS ALWAYS LATE?",
-  "answer": "D7"
+  "file": "d20261221_10_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "7"
  },
  {
-  "file": "d20261221_13_bulb.mp4",
-  "type": "bulb",
-  "hook": "WHICH BULB NEVER LIGHTS UP?",
-  "answer": "B5"
+  "file": "d20261221_11_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "3"
  },
  {
-  "file": "d20261221_14_arrow.mp4",
-  "type": "arrow",
-  "hook": "WHICH ARROW SPINS BACKWARDS?",
-  "answer": "D2"
+  "file": "d20261221_12_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "12"
  },
  {
-  "file": "d20261221_15_bulb.mp4",
-  "type": "bulb",
-  "hook": "WHICH BULB STAYS DARK?",
-  "answer": "C4"
+  "file": "d20261221_13_xmas.mp4",
+  "type": "xmas",
+  "hook": "Which tree never blinks",
+  "answer": "F8"
  },
  {
-  "file": "d20261221_16_orbit.mp4",
-  "type": "orbit",
-  "hook": "WHICH DOT ORBITS BACKWARDS?",
+  "file": "d20261221_14_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "3"
+ },
+ {
+  "file": "d20261221_15_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "6"
+ },
+ {
+  "file": "d20261221_16_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "5"
+ },
+ {
+  "file": "d20261221_17_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "1"
+ },
+ {
+  "file": "d20261221_18_xmas.mp4",
+  "type": "xmas",
+  "hook": "Which ornament never swings",
+  "answer": "C3"
+ },
+ {
+  "file": "d20261221_19_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "8"
+ },
+ {
+  "file": "d20261221_20_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "11"
+ },
+ {
+  "file": "d20261221_21_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "3"
+ },
+ {
+  "file": "d20261221_22_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "8"
+ },
+ {
+  "file": "d20261221_23_xmas.mp4",
+  "type": "xmas",
+  "hook": "Which snowflake spins backwards",
   "answer": "F3"
  },
  {
-  "file": "d20261221_17_bulb.mp4",
-  "type": "bulb",
-  "hook": "WHICH BULB NEVER FLASHES?",
-  "answer": "A1"
- },
- {
-  "file": "d20261221_18_bounce.mp4",
-  "type": "bounce",
-  "hook": "WHICH BALL BOUNCES SLOWER?",
-  "answer": "C4"
- },
- {
-  "file": "d20261221_19_spinner.mp4",
-  "type": "spinner",
-  "hook": "WHICH SPINNER IS THE ODD ONE?",
-  "answer": "B6"
- },
- {
-  "file": "d20261221_20_clock_back.mp4",
-  "type": "clock_back",
-  "hook": "WHICH CLOCK GOES IN REVERSE?",
-  "answer": "E7"
- },
- {
-  "file": "d20261221_21_spinner.mp4",
-  "type": "spinner",
-  "hook": "WHICH SPINNER SPINS AGAINST ALL?",
-  "answer": "E2"
- },
- {
-  "file": "d20261221_22_clock_frozen.mp4",
-  "type": "clock_frozen",
-  "hook": "WHICH CLOCK NEVER TICKS?",
-  "answer": "F5"
- },
- {
-  "file": "d20261221_23_pulse.mp4",
-  "type": "pulse",
-  "hook": "WHICH CIRCLE SKIPS THE BEAT?",
-  "answer": "B5"
- },
- {
-  "file": "d20261221_24_clock_back.mp4",
-  "type": "clock_back",
-  "hook": "WHICH CLOCK RUNS BACKWARDS?",
-  "answer": "C6"
+  "file": "d20261221_24_sound.mp4",
+  "type": "sound",
+  "hook": "Whose bat are you hearing",
+  "answer": "9"
  }
 ]
