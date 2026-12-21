@@ -94,9 +94,7 @@ def render_skit(script,out,seed=1,voice='am_michael',speed=1.18,gap=0.18):
         cap=next((c for s,e,c in segs if s<=tt<e),None)
         if cap: f=caption(f,cap)
         z=1.0+0.05*((tt%2.2)/2.2); M=np.float32([[z,0,540*(1-z)],[0,z,900*(1-z)]]); return cv2.warpAffine(f,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-    audio.make(L,out+'_bed.wav',seed=seed); wf=wave.open(out+'_bed.wav'); bed=np.frombuffer(wf.readframes(wf.getnframes()),np.int16)/32000.0; wf.close(); os.remove(out+'_bed.wav')
-    bed=np.interp(np.linspace(0,len(bed),int(L*SR)),np.arange(len(bed)),bed)*0.25
-    mix=sp/(np.abs(sp).max()+1e-9)*0.8+bed; w=out+'_m.wav'; wf=wave.open(w,'wb'); wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((np.clip(mix,-1,1)*32000).astype(np.int16).tobytes()); wf.close()
+    mix=sp/(np.abs(sp).max()+1e-9)*0.9; w=out+'_m.wav'; wf=wave.open(w,'wb'); wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(SR); wf.writeframes((np.clip(mix,-1,1)*32000).astype(np.int16).tobytes()); wf.close()
     styles.encode(out,L,frame,wav=w,bbox=False,vol=1.0); return L
 if __name__=='__main__':
     render_skit(["My boss asked me","where I see myself in *five* years.","I said, *Friday*.","He wrote it down as a *five year plan*."],sys.argv[1],int(sys.argv[2]) if len(sys.argv)>2 else 1)
