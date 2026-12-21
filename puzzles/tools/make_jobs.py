@@ -1,8 +1,9 @@
 """Build Metricool createScheduledPost jobs for the daily 24 videos on every non-Fat-Fuel feed.
-Usage: python3 make_jobs.py YYYYMMDD today|hourly HH:MM outprefix   (today: spread video v at start+25*v min; hourly: video v at hour v)
+Usage: python3 make_jobs.py YYYYMMDD today|hourly|spread HH:MM outprefix   (today: video v at start+25*v min; hourly: every hour; spread: every 2 hours)
 Feeds are offset about 6.67 minutes (60 divided by 9 feeds) so a post is always going out somewhere. Fat Fuel (8986219) is blocked."""
 import sys, json, datetime as dt
 FAT_FUEL = "8986219"
+TRIAL_REEL_BLOG = "8902979"  # Instagram puzzlepumper (about 3000 followers): owner wants every post as a Trial Reel
 TAGS5 = {"orbit2":"#orbit #brainteaser #puzzle #findtheodd #focustest","cheater":"#fitness #brainteaser #puzzle #spotthecheater #focustest","xmas":"#christmas #christmaspuzzle #brainteaser #puzzle #focustest","loop":"#arrows #brainteaser #puzzle #findtheodd #focustest","fan":"#fans #brainteaser #puzzle #findtheodd #focustest",
  "orbit":"#orbit #brainteaser #puzzle #findtheodd #focustest","sound":"#soundpuzzle #brainteaser #puzzle #hearingtest #focustest",
  "rainbow":"#arrows #brainteaser #puzzle #findtheodd #focustest","cups":"#shellgame #brainteaser #puzzle #followtheball #focustest"}
@@ -43,6 +44,7 @@ def main(date, mode, start, prefix):
     for v, x in enumerate(meta):
         if mode == "today": base = day + dt.timedelta(hours=h, minutes=m + 25*v); step = 2.5
         elif mode == "top": base = day + dt.timedelta(hours=h+v, minutes=m); step = 0
+        elif mode == "spread": base = day + dt.timedelta(hours=h+2*v, minutes=m); step = 60/9
         else: base = day + dt.timedelta(hours=h+v, minutes=m); step = 60/9
         hook = x["hook"].title().replace("?", "") ; kw = x["type"].replace("_", " ")+" puzzle"
         for j, (blog, net) in enumerate(FEEDS):
@@ -58,7 +60,7 @@ def main(date, mode, start, prefix):
             elif net == "tiktok":
                 info["text"] = caption(x["type"], v, hook=x["hook"]); info["tiktokData"] = {"privacyOption": "PUBLIC_TO_EVERYONE", "title": hook + "?", "isAigc": False}
             else:
-                info["text"] = caption(x["type"], v, hook=x["hook"]); info["instagramData"] = {"type": "REEL", "showReelOnFeed": True}
+                info["text"] = caption(x["type"], v, hook=x["hook"]); info["instagramData"] = {"type": "TRIAL_REEL" if blog == TRIAL_REEL_BLOG else "REEL", "showReelOnFeed": True}
             jobs.append({"blogId": blog, "info": json.dumps(info)})
     k = (len(jobs) + 5) // 6
     for i in range(6): json.dump(jobs[i*k:(i+1)*k], open(f"{prefix}{i+1}.json", "w"))

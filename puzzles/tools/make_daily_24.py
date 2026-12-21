@@ -1,5 +1,5 @@
-"""Usage: python3 make_daily_24.py YYYYMMDD outdir
-24 videos a day. Until 25 Dec exactly 5 of them (slots 3, 8, 13, 18, 23) are Christmas themed; every other slot cycles
+"""Usage: python3 make_daily_24.py YYYYMMDD outdir [count]
+24 videos by default; the daily task passes 9. Until 25 Dec exactly 5 of them (slots 3, 8, 13, 18, 23) are Christmas themed; every other slot cycles
 through the exact-copy reference formats (inko, sound, cups no mercy, cheater, chords, rings), so consecutive posts differ.
 Every video loops seamlessly with no reveal. Writes daily_<date>.json."""
 import sys, os, json, datetime, importlib
@@ -15,10 +15,10 @@ FORMATS=[('inko','ref_inko',lambda k:INKO[k%3]),
          ('cups_nomercy','ref_cups_nomercy',lambda k:'Where did the gold ball go'),
          ('chords','ref_chords',lambda k:'Where does every path end up'),
          ('rings','ref_rings',lambda k:'Wait for the third bounce')]
-def main(date,outdir):
+def main(date,outdir,count=24):
     os.makedirs(outdir,exist_ok=True)
     day=datetime.datetime.strptime(date,"%Y%m%d").toordinal(); xmas=dict(styles.STYLES)['xmas']; meta=[]; cnt={}; j=day%len(FORMATS)
-    for n in range(1,25):
+    for n in range(1,int(count)+1):
         seed=int(date)%100000+n*7
         if date<='20261225' and n in XMAS_SLOTS:
             name='xmas'; f=f"d{date}_{n:02d}_xmas.mp4"; ans=xmas(n,os.path.join(outdir,f),seed)
@@ -28,4 +28,4 @@ def main(date,outdir):
             f=f"d{date}_{n:02d}_{name}.mp4"; ans=importlib.import_module(mod).render(k,os.path.join(outdir,f),seed); hook=hk(k)
         meta.append(dict(file=f,type=name,hook=hook,answer=ans))
     json.dump(meta,open(os.path.join(outdir,f"daily_{date}.json"),"w"),indent=1)
-if __name__=="__main__": main(*sys.argv[1:3])
+if __name__=="__main__": main(*sys.argv[1:4])
