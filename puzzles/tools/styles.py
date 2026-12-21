@@ -19,7 +19,7 @@ def gradient(top,bot):
 def encode(out,L,frame,wav=None,seed=1,vol=0.27,bbox=(0,0,W,H)):
     N=int(L*FPS)
     pr=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','20','-preset','veryfast','-pix_fmt','yuv420p',out+'_v.mp4'],stdin=subprocess.PIPE)
-    for k in range(N): pr.stdin.write(make_loop.safe_frame(frame(k/N,k),bbox).tobytes())
+    for k in range(N): fr=frame(k/N,k); pr.stdin.write((fr if bbox is False else make_loop.safe_frame(fr,bbox)).tobytes())
     pr.stdin.close(); assert pr.wait()==0
     if wav is None: audio.ticks(L,out+'_t.wav',seed=seed)
     else: os.replace(wav,out+'_t.wav')
