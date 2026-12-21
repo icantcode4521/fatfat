@@ -89,6 +89,7 @@ def make(L,out,SR=32000,seed=0):
         note=(np.sin(2*np.pi*f*d)+0.3*np.sin(2*np.pi*2*f*d))*np.exp(-d*5)*np.minimum(d/0.01,1)*0.07
         i=int((k*0.5+0.25)*SR)
         if i+len(note)<=n: tr[i:i+len(note)]+=note
+    tr*=2.2   # keeps the final level near -37 dB (25% of the original)
     f_=int(0.02*SR); tr[:f_]*=np.linspace(0,1,f_); tr[-f_:]*=np.linspace(1,0,f_)
     w=wave.open(out,'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(tr,-1,1)*32000).astype(np.int16).tobytes()); w.close()
 def ticks(L,out,SR=32000,seed=0): make(L,out,SR,seed)
